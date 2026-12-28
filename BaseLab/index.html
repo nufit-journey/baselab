@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF8F4" />
+  <title>BaseLab — English from Zero</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="backBtn" class="icon-btn hidden" aria-label="Kembali ke daftar bab">
+        ← Bab
+      </button>
+      <div class="brand" id="brandHome">
+        <span class="brand-title">BaseLab</span>
+        <span id="headerSubtitle" class="brand-sub">notebook</span>
+      </div>
+      <div class="topbar-right">
+        <div class="streak-pill" title="Streak belajar harian">
+          🔥 <span id="streakCount">0</span>
+        </div>
+        <button id="aboutBtn" class="icon-btn" aria-label="Tentang BaseLab">ℹ️</button>
+        <button id="themeBtn" class="icon-btn" aria-label="Ganti tema">🌙</button>
+        <button id="settingsBtn" class="icon-btn" aria-label="Pengaturan">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- BERANDA / DAFTAR BAB -->
+    <section id="homeView" class="view active">
+      <div class="sky-stage">
+        <div class="sky-text">
+          <span class="sky-pill">A1 → A2 • English from Zero</span>
+          <h1 class="handwriting page-title">Belajar Inggris dari 0</h1>
+          <p class="muted">Dengar satu kalimat penuh, tebak artinya, lalu tulis pelan-pelan.</p>
+        </div>
+
+        <!-- Jalur benang putus-putus + Layangan kecil bergerak -->
+        <svg class="sky-svg" viewBox="0 0 360 110" fill="none" aria-hidden="true">
+          <!-- Awan putih cerah -->
+          <path class="cloud-drift" d="M30 42c0-7 6-12 13-12 2-6 8-10 15-10 8 0 15 6 16 13 6 1 10 5 10 9H30z" fill="#ffffff" fill-opacity="0.92"/>
+          <path class="cloud-drift-slow" d="M250 86c0-5 5-9 10-9 2-4 6-7 11-7 6 0 11 4 12 9 4 1 7 4 7 7h-40z" fill="#ffffff" fill-opacity="0.88"/>
+
+          <!-- Benang putus-putus melengkung -->
+          <path id="kitePath" class="kite-string"
+            d="M -10 88 C 60 22, 145 105, 225 46 C 275 10, 325 45, 370 24"
+            stroke="#1f8ac0" stroke-width="2" stroke-opacity="0.45"
+            stroke-dasharray="6 6" stroke-linecap="round" />
+
+          <!-- Layangan kecil mengikuti jalur benang -->
+          <g class="mini-kite">
+            <!-- Ekor & pita -->
+            <path d="M0 12 C-6 18, -14 16, -20 22" stroke="#2fa37c" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <polygon points="-11,14 -14,19 -8,18" fill="#ffb703"/>
+            <polygon points="-17,18 -20,23 -14,22" fill="#2fa37c"/>
+            <!-- Badan layangan -->
+            <polygon points="0,-13 11,0 0,13 -11,0" fill="#38bdf8" stroke="#0f4c6e" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="0,-13 11,0 0,0" fill="#4ade80"/>
+            <line x1="0" y1="-13" x2="0" y2="13" stroke="#0f4c6e" stroke-width="1.1"/>
+            <line x1="-11" y1="0" x2="11" y2="0" stroke="#0f4c6e" stroke-width="1.1"/>
+
+            <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#kitePath" />
+            </animateMotion>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Kartu Lanjut Terakhir -->
+      <div id="resumeCard" class="resume-card hidden">
+        <div>
+          <span class="label-small">Lanjut terakhir</span>
+          <h3 id="resumeTitle" class="handwriting">Bab 1 — I am...</h3>
+          <p id="resumeMeta" class="muted-small">Kalimat 1 / 12</p>
+        </div>
+        <button id="resumeBtn" class="btn btn-primary">Lanjut →</button>
+      </div>
+
+      <!-- Pengingat Mini Recall 3 Hari -->
+      <div id="recallBanner" class="recall-banner hidden">
+        <div>
+          <strong>Waktunya Mini Recall!</strong>
+          <p class="muted-small">Ulang 5 kalimat acak supaya ingatan makin nempel.</p>
+        </div>
+        <button id="startRecallBtn" class="btn btn-accent">Mulai</button>
+      </div>
+
+      <!-- Baris Ringkas Audio & Word Bank -->
+      <div class="quick-row">
+        <button id="openWordBankBtn" class="chip-btn">📚 Word Bank</button>
+        <button id="quickRecallBtn" class="chip-btn">🔁 Mini Recall</button>
+        <button id="installBtn" class="chip-btn hidden">📲 Install App</button>
+        <button id="openDialogBtn" class="chip-btn">💬 Mini Dialog</button>
+      </div>
+
+      <h2 class="section-label">Daftar Bab</h2>
+      <div id="chapterList" class="chapter-list"></div>
+    </section>
+
+    <!-- HALAMAN BELAJAR BAB -->
+    <section id="studyView" class="view">
+      <div class="chapter-header">
+        <div>
+          <h2 id="studyTitle" class="handwriting">Bab 1 — I am...</h2>
+          <p id="studyPattern" class="muted-small"></p>
+        </div>
+        <span id="studyCounter" class="counter-pill">1 / 12</span>
+      </div>
+
+      <!-- Tab Mode -->
+      <div class="tabs tabs-4">
+        <button class="tab-btn active" data-tab="flashcard">1. Flashcard</button>
+        <button class="tab-btn" data-tab="writing">2. Writing</button>
+        <button class="tab-btn" data-tab="words">3. Kata Inti</button>
+        <button class="tab-btn" data-tab="speaking">4. Speaking</button>
+      </div>
+
+      <!-- Kontrol Suara Ringkas -->
+      <div class="audio-bar">
+        <select id="voiceAccent" aria-label="Pilih aksen suara">
+          <option value="en-US">US (American)</option>
+          <option value="en-GB">UK (British)</option>
+          <option value="en-AU">AU (Australian)</option>
+        </select>
+        <select id="voiceRate" aria-label="Kecepatan suara">
+          <option value="0.8">Lambat (0.8x)</option>
+          <option value="1">Normal (1.0x)</option>
+        </select>
+      </div>
+
+      <!-- TAB 1: FLASHCARD BLUR-TO-REVEAL -->
+      <div id="tabFlashcard" class="tab-panel active">
+        <div class="flashcard" id="flashcardBox">
+          <div class="card-top">
+            <span id="cardIndexLabel" class="label-small">Kalimat #1</span>
+            <button id="markMasteredBtn" class="mini-check" aria-label="Tandai sudah hafal">
+              ○ Hafal
+            </button>
+          </div>
+
+          <p id="fcSentence" class="handwriting fc-sentence">I am hungry.</p>
+          <p id="fcRead" class="fc-read">(ai em hang-gri)</p>
+
+          <button id="fcSpeakBtn" class="btn btn-audio">
+            🔊 Putar Kalimat
+          </button>
+
+          <div class="divider-dashed"></div>
+
+          <div id="fcMeaningWrap" class="blur-box blurred" role="button" tabindex="0">
+            <span class="blur-hint">Tap untuk lihat arti</span>
+            <p id="fcMeaning" class="fc-meaning">Saya lapar.</p>
+            <p id="fcNote" class="muted-small"></p>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button id="prevCardBtn" class="btn btn-outline">← Sebelumnya</button>
+          <button id="nextCardBtn" class="btn btn-primary">Berikutnya →</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: WRITING (3 LEVEL) -->
+      <div id="tabWriting" class="tab-panel">
+        <div class="level-pills">
+          <button class="pill-btn active" data-wlevel="fill">Isi 1 Kata</button>
+          <button class="pill-btn" data-wlevel="build">Susun Kata</button>
+          <button class="pill-btn" data-wlevel="full">Ketik Full</button>
+        </div>
+
+        <div class="writing-card">
+          <p id="wrMeaning" class="wr-meaning">Saya lapar.</p>
+          <button id="wrSpeakBtn" class="btn btn-audio small">🔊 Dengar Audio</button>
+
+          <!-- Level 1: Fill in the blank -->
+          <div id="wFillArea" class="w-area">
+            <p id="wrBlankSentence" class="handwriting wr-sentence">I am ____.</p>
+            <input
+              id="wrFillInput"
+              type="text"
+              class="text-input"
+              placeholder="Ketik kata yang hilang..."
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Level 2: Tap to build -->
+          <div id="wBuildArea" class="w-area hidden">
+            <div id="wrBuiltSlots" class="built-slots"></div>
+            <div id="wrWordBank" class="tap-words"></div>
+            <button id="wrResetBuildBtn" class="link-btn">Ulangi susunan</button>
+          </div>
+
+          <!-- Level 3: Full typing -->
+          <div id="wFullArea" class="w-area hidden">
+            <input
+              id="wrFullInput"
+              type="text"
+              class="text-input"
+              placeholder="Ketik kalimat bahasa Inggris lengkap..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="wrFeedback" class="feedback hidden"></div>
+
+          <div class="wr-actions">
+            <button id="wrCheckBtn" class="btn btn-primary">Cek Jawaban</button>
+            <button id="wrNextBtn" class="btn btn-outline">Soal Lain →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: KATA INTI BAB -->
+      <div id="tabWords" class="tab-panel">
+        <p class="muted-small" style="margin-bottom: 10px;">
+          Tap kartu kata untuk mendengar contoh kalimat penuhnya.
+        </p>
+        <div id="chapterWordList" class="word-grid"></div>
+      </div>
+      <!-- TAB 4: SPEAKING (SpeechRecognition) -->
+      <div id="tabSpeaking" class="tab-panel">
+        <div class="flashcard" style="text-align: center;">
+          <div class="card-top">
+            <span id="spIndexLabel" class="label-small">Speaking #1</span>
+            <button id="spToggleHintBtn" class="mini-check">Sembunyikan Teks</button>
+          </div>
+
+          <p id="spMeaning" class="wr-meaning">Saya lapar.</p>
+          <p id="spSentence" class="handwriting fc-sentence">I am hungry.</p>
+
+          <div class="sp-controls">
+            <button id="spListenBtn" class="btn btn-audio">🔊 Dengar Contoh</button>
+            <button id="spMicBtn" class="btn btn-accent">🎙️ Mulai Bicara</button>
+          </div>
+
+          <p id="spStatus" class="muted-small" style="margin-top: 10px;">
+            Tekan tombol mic lalu ucapkan kalimatnya.
+          </p>
+
+          <div id="spResultBox" class="sp-result hidden">
+            <span class="label-small">Suara yang terdeteksi:</span>
+            <p id="spTranscript" class="handwriting" style="font-size: 1.4rem; margin: 4px 0;"></p>
+            <div id="spFeedback" class="feedback"></div>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button id="spPrevBtn" class="btn btn-outline">← Sebelumnya</button>
+          <button id="spNextBtn" class="btn btn-primary">Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN WORD BANK -->
+    <section id="wordBankView" class="view">
+      <div class="intro-box">
+        <h2 class="handwriting page-title">Word Bank</h2>
+        <p class="muted">Semua kata kunci dari Bab 1–20. Tap kartu untuk dengar kalimatnya.</p>
+      </div>
+      <div id="wbFilters" class="level-pills"></div>
+      <div id="wbList" class="word-grid"></div>
+    </section>
+
+    <!-- HALAMAN MINI RECALL -->
+    <section id="recallView" class="view">
+      <div class="chapter-header">
+        <div>
+          <h2 class="handwriting">Mini Recall</h2>
+          <p class="muted-small">Tebak dulu sebelum tap untuk buka arti.</p>
+        </div>
+        <span id="recallCounter" class="counter-pill">1 / 5</span>
+      </div>
+
+      <div id="recallCardArea" class="flashcard">
+        <p id="rcSentence" class="handwriting fc-sentence"></p>
+        <button id="rcSpeakBtn" class="btn btn-audio">🔊 Putar Audio</button>
+        <div class="divider-dashed"></div>
+        <div id="rcMeaningWrap" class="blur-box blurred" role="button" tabindex="0">
+          <span class="blur-hint">Tap untuk lihat arti</span>
+          <p id="rcMeaning" class="fc-meaning"></p>
+        </div>
+        <div class="nav-row" style="margin-top: 16px;">
+          <button id="rcForgotBtn" class="btn btn-outline">Masih Lupa</button>
+          <button id="rcKnowBtn" class="btn btn-accent">Sudah Ingat ✓</button>
+        </div>
+      </div>
+
+      <div id="recallDoneArea" class="flashcard hidden" style="text-align: center;">
+        <h3 class="handwriting" style="font-size: 1.8rem;">Recall Selesai!</h3>
+        <p id="recallSummary" class="muted" style="margin: 8px 0 18px;"></p>
+        <button id="recallHomeBtn" class="btn btn-primary">Kembali ke Beranda</button>
+      </div>
+    </section>
+    <!-- HALAMAN MINI DIALOG (CONVERSATION) -->
+    <section id="dialogView" class="view">
+      <div class="intro-box">
+        <h2 class="handwriting page-title">Mini Dialog</h2>
+        <p class="muted">Latihan ngobrol dua arah. Dengar lawan bicara, lalu balas dengan teks atau suara.</p>
+      </div>
+
+      <div id="dialogFilters" class="level-pills"></div>
+
+      <div id="dialogBox" class="dialog-box"></div>
+
+      <div id="dialogReplyArea" class="dialog-reply">
+        <p id="dialogPromptHint" class="muted-small" style="margin-bottom: 6px;"></p>
+        <div class="dialog-actions">
+          <button id="dialogSpeakReplyBtn" class="btn btn-accent">🎙️ Balas Suara</button>
+          <button id="dialogRevealBtn" class="btn btn-outline">Lihat Contoh Jawaban</button>
+          <button id="dialogNextBtn" class="btn btn-primary">Lanjut →</button>
+        </div>
+        <p id="dialogMyReply" class="dialog-my-reply hidden"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PENGATURAN & BACKUP JSON -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-top">
+        <h3 class="handwriting" style="font-size: 1.6rem;">Pengaturan BaseLab</h3>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+      <p class="muted-small">
+        Semua progres, streak, dan riwayat recall tersimpan di HP/laptop ini (localStorage).
+      </p>
+      <div class="modal-actions">
+        <button id="exportJsonBtn" class="btn btn-outline">⬇️ Download Backup (.json)</button>
+        <label class="btn btn-outline file-label">
+          ⬆️ Pulihkan Backup
+          <input id="importJsonInput" type="file" accept=".json" hidden />
+        </label>
+        <button id="resetProgressBtn" class="btn btn-danger">Hapus Semua Progres</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TENTANG BASELAB -->
+  <div id="aboutModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-top">
+        <h3 class="handwriting" style="font-size: 1.6rem;">Tentang BaseLab</h3>
+        <button id="closeAboutBtn" class="icon-btn">✕</button>
+      </div>
+      <p class="muted-small" style="margin-bottom: 10px;">
+        <strong>BaseLab</strong> adalah buku catatan interaktif untuk belajar bahasa Inggris dari nol (A1 → A2) lewat pola kalimat sehari-hari.
+      </p>
+      <ul class="muted-small" style="padding-left: 18px; display: grid; gap: 6px; margin-bottom: 12px;">
+        <li><strong>Flashcard:</strong> dengar kalimat penuh &amp; tebak artinya (tap untuk buka blur).</li>
+        <li><strong>Writing:</strong> latihan isi 1 kata, susun kata, lalu ketik kalimat utuh.</li>
+        <li><strong>Speaking &amp; Mini Dialog:</strong> tes pelafalan pakai mikrofon &amp; latihan ngobrol dua arah.</li>
+        <li><strong>Mini Recall &amp; Streak:</strong> pengulangan tiap 3 hari. Semua progres tersimpan di perangkat ini.</li>
+      </ul>
+      <p class="muted-small">Cocok dibuka 5–10 menit sehari. Pelan-pelan yang penting konsisten.</p>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
