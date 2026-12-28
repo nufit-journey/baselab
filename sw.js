@@ -1,4 +1,4 @@
-const CACHE_NAME = "baselab-v5";
+const CACHE_NAME = "baselab-v7";
 const ASSETS = [
   "./",
   "./index.html",
